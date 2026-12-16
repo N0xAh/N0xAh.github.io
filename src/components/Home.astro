@@ -1,0 +1,59 @@
+---
+import EntryList from "./EntryList.astro";
+import { entryPath, type Entry } from "../lib/entries";
+import { copy, sectionPath, social, type Language } from "../lib/site";
+
+interface Props {
+  lang: Language;
+  entries: Entry[];
+}
+
+const { lang, entries } = Astro.props;
+const text = copy[lang];
+const projects = entries.filter((entry) => entry.collection === "projects").slice(0, 3);
+const articles = entries.filter((entry) => entry.collection === "articles").slice(0, 3);
+const projectList = sectionPath(lang, "projects");
+const writingList = sectionPath(lang, "articles");
+---
+<header class="hero">
+  <div class="hero-text">
+    <h1>{text.intro}</h1>
+    <p class="lede">{text.overview}</p>
+    <div class="actions">
+      <a class="button" href={projectList}>{text.seeProjects} <span aria-hidden="true">↗</span></a>
+      <a class="quiet-link" href={sectionPath(lang, "about")}>{text.career}</a>
+    </div>
+  </div>
+  <aside class="contents" aria-labelledby="contents-title">
+    <h2 id="contents-title">{text.index}</h2>
+    <ul role="list">
+      {projects.map((entry) => (
+        <li><a href={entryPath(entry)}><span>{entry.data.title}</span><span aria-hidden="true">↗</span></a></li>
+      ))}
+      <li><a href={sectionPath(lang, "cv")}>
+        <span>{lang === "fr" ? "Parcours et CV" : "Background and CV"}</span><span aria-hidden="true">↗</span>
+      </a></li>
+    </ul>
+  </aside>
+</header>
+<section class="notebook-section" aria-labelledby="selected-projects">
+  <div class="section-heading">
+    <h2 id="selected-projects">{text.featured}</h2>
+    <a class="quiet-link" href={projectList}>{text.allProjects} <span aria-hidden="true">↗</span></a>
+  </div>
+  <EntryList entries={projects} {lang} nested />
+</section>
+{articles.length > 0 && <section class="notebook-section" aria-labelledby="recent-writing">
+  <div class="section-heading">
+    <h2 id="recent-writing">{text.latest}</h2>
+    <a class="quiet-link" href={writingList}>{text.allArticles} <span aria-hidden="true">↗</span></a>
+  </div>
+  <EntryList entries={articles} {lang} nested />
+</section>}
+<aside class="crosslink" aria-labelledby="synvea-title">
+  <div>
+    <h2 id="synvea-title">Synvea</h2>
+    <p>{lang === "fr" ? "Mon activité d’intégration de systèmes et d’automatisation pour les entreprises." : "My systems integration and automation business."}</p>
+  </div>
+  <a class="quiet-link" href={social.Synvea}>{text.synveaLabel} <span aria-hidden="true">↗</span></a>
+</aside>

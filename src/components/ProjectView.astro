@@ -1,0 +1,59 @@
+---
+import { render } from "astro:content";
+import { entryPath, type Article, type Project } from "../lib/entries";
+import { projectCopy } from "../lib/projects";
+import { copy, formatDate, sectionPath, type LocalizedPaths } from "../lib/site";
+import EntryList from "./EntryList.astro";
+import Page from "./Page.astro";
+import ProjectDiagram from "./ProjectDiagram.astro";
+import ProjectTechnology from "./ProjectTechnology.astro";
+
+interface Props {
+  entry: Project;
+  paths: LocalizedPaths;
+  articles: Article[];
+}
+
+const { entry, paths, articles } = Astro.props;
+const { data } = entry;
+const { lang, title, description, date, stage, technologies, diagram } = data;
+const text = copy[lang];
+const labels = projectCopy[lang];
+const { Content } = await render(entry);
+---
+<Page {lang} section="projects" {title} {description} {paths} canonicalPath={entryPath(entry)} kind="article">
+  <article class="project-page">
+    <header class="intro entry-intro">
+      <div class="eyebrow project-meta">
+        <span>{text.stages[stage]}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={date}>{text.updated} {formatDate(date, lang)}</time>
+      </div>
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+    </header>
+    {diagram && <ProjectDiagram {diagram} {lang} />}
+    {technologies.length > 0 && !diagram && (
+      <section class="project-tools" aria-labelledby="project-tools-title">
+        <h2 id="project-tools-title">{labels.technologies}</h2>
+        <ul role="list">
+          {technologies.map((technology) => <li>{technology}</li>)}
+        </ul>
+      </section>
+    )}
+    <div class="prose project-body"><Content /></div>
+    {diagram === "workspace" && <ProjectDiagram diagram="review" {lang} />}
+    {diagram && <ProjectTechnology {diagram} {lang} title={labels.technologies} />}
+    {articles.length > 0 && (
+      <section class="notebook-section" aria-labelledby="project-reading">
+        <h2 id="project-reading">{labels.relatedArticles}</h2>
+        <EntryList entries={articles} {lang} nested />
+      </section>
+    )}
+    <div class="entry-end">
+      <a class="quiet-link" href={sectionPath(lang, "projects")}>
+        <span aria-hidden="true">←</span> {text.backProjects}
+      </a>
+    </div>
+  </article>
+</Page>

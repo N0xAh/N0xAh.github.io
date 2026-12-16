@@ -1,0 +1,84 @@
+---
+import "../styles/site.css";
+import { releaseReady } from "../../site.config.mjs";
+import { feedPath } from "../lib/editorial";
+import { copy, sectionPath, sections, social, type Language, type LocalizedPaths, type Section } from "../lib/site";
+
+interface Props {
+  lang: Language;
+  section: Section;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  paths: LocalizedPaths;
+  kind?: "website" | "article";
+  draft?: boolean;
+  article?: { date: string; updated?: string; category: string; tags: string[] };
+  image?: { src: string; width: number; height: number; alt: string };
+}
+
+const { lang, section, title, description, canonicalPath, paths, kind = "website", draft = false, article, image } = Astro.props;
+const text = copy[lang];
+const canonical = new URL(canonicalPath, Astro.site);
+const alternate = lang === "fr" ? "en" : "fr";
+const paired = Boolean(paths.fr && paths.en);
+const pageTitle = section === "home" ? title : title + " · Noah David";
+const shareImage = image ?? { src: `/images/share-${lang}.png`, width: 1200, height: 630, alt: text.imageAlt };
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    {(!releaseReady || draft || import.meta.env.DEV) && <meta name="robots" content="noindex, nofollow" />}
+    <title>{pageTitle}</title>
+    <link rel="icon" type="image/png" href="/images/icon.png" />
+    {!draft && <link rel="canonical" href={canonical} />}
+    <link rel="alternate" type="application/rss+xml" title={text.rss} href={feedPath(lang)} />
+    {paired && <link rel="alternate" hreflang="fr" href={new URL(paths.fr!, Astro.site)} />}
+    {paired && <link rel="alternate" hreflang="en" href={new URL(paths.en!, Astro.site)} />}
+    {!draft && <meta property="og:url" content={canonical} />}
+    <meta property="og:type" content={kind} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="Noah David" />
+    <meta property="og:locale" content={lang === "fr" ? "fr_FR" : "en_GB"} />
+    {paired && <meta property="og:locale:alternate" content={lang === "fr" ? "en_GB" : "fr_FR"} />}
+    <meta property="og:image" content={new URL(shareImage.src, Astro.site)} />
+    <meta property="og:image:width" content={String(shareImage.width)} />
+    <meta property="og:image:height" content={String(shareImage.height)} />
+    <meta property="og:image:alt" content={shareImage.alt} />
+    {article && <>
+      <meta property="article:published_time" content={new Date(article.date).toISOString()} />
+      {article.updated && <meta property="article:modified_time" content={new Date(article.updated).toISOString()} />}
+      <meta property="article:section" content={article.category} />
+      {article.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    </>}
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{text.skip}</a>
+    <header class="frame bar">
+      <a class="signature" href={sectionPath(lang, "home")} aria-current={section === "home" ? "page" : undefined}>
+        <span class="monogram" aria-hidden="true">nd<span>.</span></span>
+        <span>Noah David <small>n0xah</small></span>
+      </a>
+      <nav aria-label={text.navigation}>
+        {sections.filter((item) => item !== "home").map((item) => (
+          <a href={sectionPath(lang, item)} aria-current={canonicalPath === sectionPath(lang, item) && kind === "website" ? "page" : undefined}>{text.sections[item]}</a>
+        ))}
+        <a class="language" href={paths[alternate] ?? sectionPath(alternate, section)} lang={alternate} hreflang={alternate} aria-label={`${alternate.toUpperCase()} · ${copy[alternate].language}`}>{alternate.toUpperCase()}</a>
+      </nav>
+    </header>
+    <main class="frame" id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="frame footer">
+      <a class="foot-name" href={sectionPath(lang, "home")}>Noah David <span>· n0xah</span></a>
+      <ul class="links" aria-label={text.social}>
+        {Object.entries(social).map(([name, url]) => <li><a href={url}>{name} <span aria-hidden="true">↗</span></a></li>)}
+      </ul>
+    </footer>
+  </body>
+</html>

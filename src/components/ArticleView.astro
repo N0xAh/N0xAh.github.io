@@ -1,0 +1,63 @@
+---
+import { getImage, Image } from "astro:assets";
+import { render } from "astro:content";
+import { categoryLabels, previewPath, readingMinutes, topicPath } from "../lib/editorial";
+import { entryPath, type Article, type Project } from "../lib/entries";
+import { copy, formatDate, sectionPath, type LocalizedPaths } from "../lib/site";
+import { projectCopy } from "../lib/projects";
+import Page from "./Page.astro";
+
+interface Props {
+  entry: Article;
+  paths: LocalizedPaths;
+  preview: boolean;
+  projects: Project[];
+}
+
+const { entry, paths, preview, projects } = Astro.props;
+const { data, body } = entry;
+const { lang, title, description, date, updated, tags, cover } = data;
+const text = copy[lang];
+const category = categoryLabels[lang][data.category];
+const { Content } = await render(entry);
+const thumbnail = cover && !preview
+  ? await getImage({ src: cover.src, width: 1200, height: 630, fit: "cover", format: "jpeg" })
+  : undefined;
+const image = cover && thumbnail ? { src: thumbnail.src, width: 1200, height: 630, alt: cover.alt } : undefined;
+---
+<Page {lang} section="articles" {title} {description} {paths} kind="article" draft={preview}
+  canonicalPath={preview ? previewPath(lang, data.slug) : entryPath(entry)}
+  article={preview ? undefined : { date, updated, category, tags }} {image}>
+  <article>
+    <header class="intro entry-intro">
+      <div class="eyebrow article-byline">
+        {preview ? <strong>{text.draft}</strong> : <time datetime={date}>{formatDate(date, lang)}</time>}
+        <span aria-hidden="true">·</span>
+        <span>{readingMinutes(body ?? "", lang)} {text.readingTime}</span>
+      </div>
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+      {!preview && updated && <p class="article-updated">{text.updated} <time datetime={updated}>{formatDate(updated, lang)}</time></p>}
+      <ul class="article-links" aria-label={`${text.categories} · ${text.tags}`} role="list">
+        <li>{preview ? <span>{category}</span> : <a href={topicPath(lang, "category", data.category)}>{category}</a>}</li>
+        {tags.map((tag) => <li>{preview ? <span>{tag}</span> : <a href={topicPath(lang, "tag", tag)}>{tag}</a>}</li>)}
+      </ul>
+    </header>
+    <div class="prose article-body">
+      {cover && <Image src={cover.src} alt={cover.alt} widths={[...new Set([440, 760, 1200].map((width) => Math.min(width, cover.src.width)))]}
+        sizes="(max-width: 760px) calc(100vw - 2rem), 720px" format="webp" />}
+      <Content />
+    </div>
+    {projects.length > 0 && (
+      <section class="linked-projects" aria-labelledby="article-projects">
+        <h2 id="article-projects">{projectCopy[lang].relatedProjects}</h2>
+        <ul role="list">
+          {projects.map((project) => <li><a class="quiet-link" href={entryPath(project)}>{project.data.title} <span aria-hidden="true">↗</span></a></li>)}
+        </ul>
+      </section>
+    )}
+    <div class="entry-end">
+      <a class="quiet-link" href={sectionPath(lang, "articles")}><span aria-hidden="true">←</span> {text.backArticles}</a>
+    </div>
+  </article>
+</Page>

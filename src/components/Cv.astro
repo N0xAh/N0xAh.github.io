@@ -1,0 +1,55 @@
+---
+import { getProfile } from "../lib/profile";
+import { copy, cvPdfPath, type Language } from "../lib/site";
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { cv, links, name } = getProfile(lang);
+const labels = copy[lang].cvLabels;
+---
+<article class="cv">
+  <header class="cv-head">
+    <h1>{name}</h1>
+    <p class="cv-headline">{cv.headline}</p>
+    <p>{cv.summary}</p>
+    <ul class="cv-links" role="list">
+      {links.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+    </ul>
+    <a class="button no-print" href={cvPdfPath(lang)} download>{labels.pdf} <span aria-hidden="true">↓</span></a>
+  </header>
+  <section class="cv-section" aria-labelledby="experience">
+    <h2 id="experience">{labels.experience}</h2>
+    {cv.experience.map((item) => (
+      <div class="cv-item">
+        <p class="cv-period">{item.period}</p>
+        <div>
+          <h3>{item.title} <span>· {item.href ? <a href={item.href}>{item.organization}</a> : item.organization}</span></h3>
+          <ul class="cv-highlights">{item.highlights.map((highlight) => <li>{highlight}</li>)}</ul>
+        </div>
+      </div>
+    ))}
+  </section>
+  <section class="cv-section" aria-labelledby="education">
+    <h2 id="education">{labels.education}</h2>
+    {cv.education.map((item) => (
+      <div class="cv-item">
+        <p class="cv-period">{item.period}</p>
+        <div>
+          <h3>{item.title} <span>· {item.institution}</span></h3>
+          {item.detail && <p>{item.detail}</p>}
+        </div>
+      </div>
+    ))}
+  </section>
+  <section class="cv-section" aria-labelledby="skills">
+    <h2 id="skills">{labels.skills}</h2>
+    <dl class="cv-skills">
+      {cv.skills.map(({ title, items }) => (
+        <div><dt>{title}</dt><dd>{items.join(" · ")}</dd></div>
+      ))}
+    </dl>
+  </section>
+</article>

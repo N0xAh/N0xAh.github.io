@@ -1,0 +1,133 @@
+---
+import type { Diagram } from "../lib/projects";
+import type { Language } from "../lib/site";
+
+type Icon = "systems" | "workflow" | "integration";
+
+interface View {
+  layout: "mesh" | "flow" | "cycle";
+  title: string;
+  caption: string;
+  nodes: { icon: Icon; label: string; detail: string }[];
+  support: string;
+}
+
+interface Props {
+  lang: Language;
+  diagram: Diagram | "review";
+}
+
+const views: Record<Language, Record<Props["diagram"], View>> = {
+  fr: {
+    homelab: {
+      layout: "mesh",
+      title: "L’infrastructure en trois espaces",
+      caption: "Vue par usage. Les accès et la synchronisation sont détaillés sous le schéma.",
+      nodes: [
+        { icon: "integration", label: "Appareils personnels", detail: "Poste Linux, notes, outils et agents locaux" },
+        { icon: "systems", label: "Homelab", detail: "Proxmox, invités Linux, services Docker et DNS local" },
+        { icon: "workflow", label: "VPS", detail: "Hébergement distant pour des outils comme n8n" },
+      ],
+      support: "Tailscale pour les accès choisis · Syncthing pour les dossiers partagés entre appareils",
+    },
+    workspace: {
+      layout: "mesh",
+      title: "Comment les pièces s’articulent",
+      caption: "Les notes donnent le contexte. Les dépôts portent le code, la configuration et les preuves propres à chaque projet.",
+      nodes: [
+        { icon: "systems", label: "Connaissances", detail: "Obsidian, notes Markdown, décisions et journaux" },
+        { icon: "workflow", label: "Agents", detail: "Contexte choisi, règles communes et skills à la demande" },
+        { icon: "integration", label: "Outils et projets", detail: "Dépôts, CLI, API, MCP et environnements de test n8n" },
+      ],
+      support: "Le poste sert de point de départ. Le serveur héberge certains outils. Les accès sont définis par projet.",
+    },
+    review: {
+      layout: "cycle",
+      title: "De la demande à la trace réutilisable",
+      caption: "Exemple de boucle pour une tâche déléguée, à adapter à la portée des actions.",
+      nodes: [
+        { icon: "systems", label: "Je cadre", detail: "Résultat attendu, sources et actions autorisées" },
+        { icon: "workflow", label: "L’agent intervient", detail: "Diagnostic ou modification dans le périmètre défini" },
+        { icon: "integration", label: "Je vérifie", detail: "Lecture du diff, traces d’exécution ou nouvel essai" },
+      ],
+      support: "Si le résultat est réutilisable, je conserve la méthode et sa preuve au bon endroit.",
+    },
+    synvea: {
+      layout: "flow",
+      title: "Du besoin au premier test",
+      caption: "Ma démarche pour les projets d’intégration de systèmes.",
+      nodes: [
+        { icon: "systems", label: "Comprendre", detail: "Suivre une demande jusqu’à la fin de l’intervention" },
+        { icon: "integration", label: "Relier", detail: "Choisir l’étape à simplifier et les outils à connecter" },
+        { icon: "workflow", label: "Vérifier", detail: "Prototyper avec des données fictives et tester le résultat" },
+      ],
+      support: "En cours : préciser l’offre et les outils qui l’accompagnent au fil des échanges.",
+    },
+  },
+  en: {
+    homelab: {
+      layout: "mesh",
+      title: "Three places my infrastructure runs",
+      caption: "A high-level view organised by purpose. Access and file sync are explained below.",
+      nodes: [
+        { icon: "integration", label: "Personal devices", detail: "Linux workstation, notes, tools and local agents" },
+        { icon: "systems", label: "Homelab", detail: "Proxmox, Linux guests, Docker services and local DNS" },
+        { icon: "workflow", label: "VPS", detail: "Remote hosting for tools such as n8n" },
+      ],
+      support: "Tailscale for selected connections · Syncthing for folders shared across devices",
+    },
+    workspace: {
+      layout: "mesh",
+      title: "How the pieces fit together",
+      caption: "Notes provide context. Repositories hold the code, configuration and evidence for each project.",
+      nodes: [
+        { icon: "systems", label: "Knowledge", detail: "Obsidian, Markdown notes, decisions and work logs" },
+        { icon: "workflow", label: "Agents", detail: "Selected context, shared rules and skills loaded on demand" },
+        { icon: "integration", label: "Tools and projects", detail: "Repositories, CLIs, APIs, MCP and n8n test environments" },
+      ],
+      support: "My laptop is the starting point. The server hosts some tools. Access is defined per project.",
+    },
+    review: {
+      layout: "cycle",
+      title: "From request to a reusable record",
+      caption: "An example of how I delegate a task, with checks matched to the scope.",
+      nodes: [
+        { icon: "systems", label: "I set the scope", detail: "Expected result, sources and allowed actions" },
+        { icon: "workflow", label: "The agent does the work", detail: "Diagnosis or changes within the agreed scope" },
+        { icon: "integration", label: "I check the result", detail: "Review the diff, read the run logs or rerun the test" },
+      ],
+      support: "When a result can be reused, I keep the method and its evidence where they belong.",
+    },
+    synvea: {
+      layout: "flow",
+      title: "From identifying a need to testing an idea",
+      caption: "My approach to systems integration projects.",
+      nodes: [
+        { icon: "systems", label: "Understand", detail: "Follow a request through to the completed job" },
+        { icon: "integration", label: "Connect", detail: "Choose the step to simplify and the tools to connect" },
+        { icon: "workflow", label: "Check", detail: "Prototype with synthetic data and test the result" },
+      ],
+      support: "In progress: refining the offer and its supporting tools through conversations.",
+    },
+  },
+};
+
+const { lang, diagram } = Astro.props;
+const view = views[lang][diagram];
+---
+<figure class="project-diagram" data-layout={view.layout} aria-labelledby={`diagram-${diagram}`}>
+  <figcaption class="diagram-caption">
+    <h2 id={`diagram-${diagram}`}>{view.title}</h2>
+    <p>{view.caption}</p>
+  </figcaption>
+  <ol class="diagram-nodes" role="list">
+    {view.nodes.map(({ icon, label, detail }) => (
+      <li class="diagram-node">
+        <svg aria-hidden="true" focusable="false" width="32" height="32"><use href={`/images/system-motifs.svg#${icon}`} /></svg>
+        <strong>{label}</strong>
+        <span>{detail}</span>
+      </li>
+    ))}
+  </ol>
+  <p class="diagram-support">{view.support}</p>
+</figure>

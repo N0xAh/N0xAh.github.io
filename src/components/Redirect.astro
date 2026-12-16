@@ -1,0 +1,18 @@
+---
+interface Props { to: string }
+const { to } = Astro.props;
+const isFrench = to.startsWith("/fr/");
+const label = isFrench ? "Continuer" : "Continue";
+---
+<!doctype html>
+<html lang={isFrench ? "fr" : "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+    <link rel="canonical" href={new URL(to, Astro.site)} />
+    <title>{label} · Noah David</title>
+  </head>
+  <body><main><p><a href={to}>{label}</a></p></main></body>
+</html>

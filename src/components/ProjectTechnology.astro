@@ -1,0 +1,61 @@
+---
+import type { Diagram } from "../lib/projects";
+import type { Language } from "../lib/site";
+import { projectTechnology, technologyDomains, technologyLogos } from "../lib/technology";
+
+interface Props {
+  diagram: Diagram;
+  lang: Language;
+  title: string;
+}
+
+const { diagram, lang, title } = Astro.props;
+const groups = projectTechnology[diagram];
+const logos = [...new Set(groups.flatMap(({ tools }) => tools.flatMap(({ logo }) => logo ? [logo] : [])))];
+---
+
+<section class="technology-section" aria-labelledby="project-tools-title">
+  <h2 id="project-tools-title">{title}</h2>
+  <div class="technology-grid">
+    {groups.map(({ domain, tools }) => (
+      <section class="technology-domain">
+        <h3>{technologyDomains[domain][lang]}</h3>
+        <ul role="list">
+          {tools.map(({ name, detail, logo }) => {
+            const image = logo ? technologyLogos[logo] : undefined;
+            return (
+              <li>
+                {image ? (
+                  <a class="technology-label" href={image.url}>
+                    <span class="technology-mark">
+                      <img src={`/images/technology/${image.file}`} width={image.width} height={image.height}
+                        alt="" loading="lazy" decoding="async" />
+                    </span>
+                    <strong translate="no">{name}</strong>
+                  </a>
+                ) : (
+                  <div class="technology-label">
+                    <span class="technology-mark" aria-hidden="true">
+                      <svg width="22" height="22" focusable="false">
+                        <use href={`/images/technology/technology-pictograms.svg#${domain}`} />
+                      </svg>
+                    </span>
+                    <strong translate="no">{name}</strong>
+                  </div>
+                )}
+                <p>{detail[lang]}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
+  {logos.length > 0 && (
+    <p class="technology-credits">
+      {lang === "fr" ? "Crédits des logos" : "Logo credits"} · {logos.map((id, index) => (
+        <>{index > 0 && " · "}<a href={technologyLogos[id].license}>{technologyLogos[id].credit}</a></>
+      ))}
+    </p>
+  )}
+</section>

@@ -1,0 +1,170 @@
+---
+import ArticleIndex from "../components/ArticleIndex.astro";
+import ArticleView from "../components/ArticleView.astro";
+import Cv from "../components/Cv.astro";
+import Home from "../components/Home.astro";
+import EntryList from "../components/EntryList.astro";
+import Page from "../components/Page.astro";
+import ProjectView from "../components/ProjectView.astro";
+import Redirect from "../components/Redirect.astro";
+import { articlesOnly, articleTopics, draftArticles, entryPath, matchesTopic, publishedEntries, translatedPaths, type Article, type Entry, type Project } from "../lib/entries";
+import { categoryLabels, previewPath, topicPath, type Taxonomy } from "../lib/editorial";
+import { getProfile } from "../lib/profile";
+import { aliases, copy, languages, sectionPath, sectionPaths, sections, social, type Language, type LocalizedPaths, type Section } from "../lib/site";
+
+type Props =
+  | { kind: "redirect"; to: string }
+  | { kind: "section"; lang: Language; section: Section; entries: Entry[]; drafts: Article[]; hasOtherArticles: boolean }
+  | { kind: "topic"; lang: Language; type: Taxonomy; title: string; entries: Article[]; path: string; paths: LocalizedPaths }
+  | { kind: "article"; entry: Article; paths: LocalizedPaths; projects: Project[]; preview: boolean }
+  | { kind: "entry"; entry: Project; paths: LocalizedPaths; articles: Article[] };
+
+export async function getStaticPaths() {
+  const entries = await publishedEntries();
+  const articles = articlesOnly(entries);
+  const projects = entries.filter((entry) => entry.collection === "projects");
+  const drafts = await draftArticles();
+  const result: { params: { route: string }; props: Props }[] = [];
+  const routeId = (path: string) => path.replace(/^\/|\/$/g, "");
+
+  for (const lang of languages) {
+    for (const section of sections) {
+      result.push({
+        params: { route: routeId(sectionPath(lang, section)) },
+        props: {
+          kind: "section",
+          lang,
+          section,
+          entries: entries.filter((entry) => entry.data.lang === lang && (section === "home" || entry.collection === section)),
+          drafts: section === "articles" ? drafts.filter(({ data }) => data.lang === lang) : [],
+          hasOtherArticles: section === "articles" && articles.some(({ data }) => data.lang !== lang),
+        },
+      });
+    }
+    const localArticles = articles.filter(({ data }) => data.lang === lang);
+    const topics = articleTopics(localArticles);
+    const addTopic = (type: Taxonomy, key: string, title: string) => {
+      const path = topicPath(lang, type, key);
+      const alternate = lang === "fr" ? "en" : "fr";
+      const paths: LocalizedPaths = { [lang]: path };
+      if (articles.some((article) => article.data.lang === alternate && matchesTopic(article, type, key))) {
+        paths[alternate] = topicPath(alternate, type, key);
+      }
+      result.push({
+        params: { route: routeId(path) },
+        props: { kind: "topic", lang, type, title, entries: localArticles.filter((article) => matchesTopic(article, type, key)), path, paths },
+      });
+    };
+    for (const key of topics.category) addTopic("category", key, categoryLabels[lang][key]);
+    for (const tag of topics.tag) addTopic("tag", tag, tag);
+  }
+
+  for (const entry of entries) {
+    const paths = translatedPaths(entry, entries);
+    const lang = entry.data.lang;
+    result.push({
+      params: { route: routeId(entryPath(entry)) },
+      props: entry.collection === "articles"
+        ? { kind: "article", entry, paths, preview: false,
+            projects: projects.filter(({ data }) => data.lang === lang && entry.data.projects.includes(data.translationKey)) }
+        : { kind: "entry", entry, paths,
+            articles: articles.filter(({ data }) => data.lang === lang && data.projects.includes(entry.data.translationKey)) },
+    });
+  }
+
+  const previewRoutes = new Set<string>();
+  for (const entry of drafts) {
+    const route = previewPath(entry.data.lang, entry.data.slug);
+    if (previewRoutes.has(route)) throw new Error("URL de brouillon en double " + route);
+    previewRoutes.add(route);
+    result.push({
+      params: { route: routeId(route) },
+      props: { kind: "article", entry, paths: {}, projects: [], preview: true },
+    });
+  }
+
+  for (const [from, to] of Object.entries(aliases)) {
+    if (from !== "/") {
+      result.push({ params: { route: routeId(from) }, props: { kind: "redirect", to } });
+    }
+  }
+
+  return result;
+}
+
+const props = Astro.props as Props;
+const lang = props.kind === "redirect" ? "fr" : "entry" in props ? props.entry.data.lang : props.lang;
+const text = copy[lang];
+const profile = getProfile(lang);
+---
+{props.kind === "redirect" && <Redirect to={props.to} />}
+{props.kind === "article" && <ArticleView entry={props.entry} paths={props.paths} projects={props.projects} preview={props.preview} />}
+{props.kind === "topic" && (
+  <Page {lang} section="articles" title={props.title} description={text.taxonomy[props.type] + " · " + props.title}
+    canonicalPath={props.path} paths={props.paths}>
+    <ArticleIndex {lang} articles={props.entries} topic={{ type: props.type, title: props.title }} />
+  </Page>
+)}
+{props.kind === "section" && (
+  <Page lang={lang} section={props.section} title={props.section === "home" ? "Noah David · n0xah" : text.sections[props.section]}
+    description={text.descriptions[props.section]} canonicalPath={sectionPath(lang, props.section)} paths={sectionPaths(props.section)}>
+    {props.section === "home" && <Home entries={props.entries} {lang} />}
+    {props.section === "cv" && <Cv {lang} />}
+    {props.section === "articles" && <ArticleIndex {lang} articles={articlesOnly(props.entries)} drafts={props.drafts} hasOtherArticles={props.hasOtherArticles} />}
+    {props.section === "projects" && <>
+      <header class="intro">
+        <h1>{text.sections.projects}</h1>
+        <p class="lede">{text.descriptions.projects}</p>
+      </header>
+      <EntryList entries={props.entries} {lang} />
+    </>}
+    {props.section === "about" && <>
+      <header class="intro">
+        <h1>{text.sections.about}</h1>
+        <p class="lede">{profile.role}</p>
+      </header>
+      <div class="article-layout">
+        <div class="prose">
+          <p>{profile.about.intro}</p>
+          <h2>{profile.about.background}</h2>
+          <h3>ArianeGroup</h3>
+          <p>{profile.about.ariane}</p>
+          <h3>M3 Groupe</h3>
+          <p>{profile.about.m3}</p>
+          <h3>Oteria Cyber School</h3>
+          <p>{profile.about.oteria}</p>
+          <h2>{profile.about.personal}</h2>
+          <p>{profile.about.taiwan}</p>
+          <p>{profile.about.interests}</p>
+        </div>
+        <aside class="contents narrow" aria-labelledby="about-links">
+          <h2 id="about-links">{text.career}</h2>
+          <ul role="list">
+            <li><a href={sectionPath(lang, "cv")}><span>{text.sections.cv}</span><span aria-hidden="true">↗</span></a></li>
+            <li><a href={sectionPath(lang, "projects")}><span>{text.seeProjects}</span><span aria-hidden="true">↗</span></a></li>
+            <li><a href={sectionPath(lang, "contact")}><span>{text.sections.contact}</span><span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </aside>
+      </div>
+    </>}
+    {props.section === "contact" && <>
+      <header class="intro">
+        <h1>{text.contactTitle}</h1>
+        <p class="lede">{text.descriptions.contact}</p>
+      </header>
+      <div class="contact-grid">
+        <section>
+          <h2>{text.opportunities}</h2>
+          <p>{text.opportunitiesDetail}</p>
+          <a class="button" href={social.LinkedIn}>{text.linkedInLabel} <span aria-hidden="true">↗</span></a>
+        </section>
+        <section>
+          <h2>{text.business}</h2>
+          <p>{text.businessDetail}</p>
+          <a class="quiet-link" href={social.Synvea}>{text.synveaLabel} <span aria-hidden="true">↗</span></a>
+        </section>
+      </div>
+    </>}
+  </Page>
+)}
+{props.kind === "entry" && <ProjectView entry={props.entry} paths={props.paths} articles={props.articles} />}

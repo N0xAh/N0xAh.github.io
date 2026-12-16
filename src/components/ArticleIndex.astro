@@ -1,0 +1,52 @@
+---
+import { categoryLabels, feedPath, previewPath, topicPath, type Taxonomy } from "../lib/editorial";
+import { articleTopics, type Article } from "../lib/entries";
+import { copy, sectionPath, type Language } from "../lib/site";
+import EntryList from "./EntryList.astro";
+
+interface Props {
+  lang: Language;
+  articles: Article[];
+  drafts?: Article[];
+  topic?: { type: Taxonomy; title: string };
+  hasOtherArticles?: boolean;
+}
+
+const { lang, articles, drafts = [], topic, hasOtherArticles = false } = Astro.props;
+const text = copy[lang];
+const topics = articleTopics(articles);
+const alternate = lang === "fr" ? "en" : "fr";
+---
+<header class="intro">
+  <h1>{topic?.title ?? text.sections.articles}</h1>
+  <p class="lede">{topic ? text.taxonomy[topic.type] : text.descriptions.articles}</p>
+</header>
+{topic ? (
+  <a class="quiet-link" href={sectionPath(lang, "articles")}><span aria-hidden="true">←</span> {text.allArticles}</a>
+) : (
+  <div class="article-tools">
+    <a class="quiet-link" href={feedPath(lang)}>{text.rss} <span aria-hidden="true">↗</span></a>
+    {hasOtherArticles && <a class="quiet-link" href={sectionPath(alternate, "articles")}>{text.otherArticles} <span aria-hidden="true">↗</span></a>}
+  </div>
+)}
+{!topic && articles.length > 0 && (
+  <div class="article-topics">
+    <ul class="article-links" aria-label={text.categories} role="list">
+      {topics.category.map((key) => <li><a href={topicPath(lang, "category", key)}>{categoryLabels[lang][key]}</a></li>)}
+    </ul>
+    {topics.tag.length > 0 && (
+      <ul class="article-links" aria-label={text.tags} role="list">
+        {topics.tag.map((tag) => <li><a href={topicPath(lang, "tag", tag)}>{tag}</a></li>)}
+      </ul>
+    )}
+  </div>
+)}
+{articles.length ? <EntryList entries={articles} {lang} /> : <p class="articles-empty">{text.emptyArticles}</p>}
+{drafts.length > 0 && (
+  <section class="notebook-section" aria-labelledby="article-drafts">
+    <h2 id="article-drafts">{text.draftArticles}</h2>
+    <ul>
+      {drafts.map(({ data }) => <li><a class="quiet-link" href={previewPath(lang, data.slug)}>{data.title}</a></li>)}
+    </ul>
+  </section>
+)}
