@@ -1,5 +1,10 @@
 # Portfolio Astro · état de reprise
 
+## CV téléchargeable
+
+- Les deux URL de téléchargement servent temporairement le même CV français fourni pour la publication. La page anglaise indique la langue du PDF. Les pages HTML du parcours restent bilingues.
+- La copie web retire les coordonnées personnelles et reprend le titre Oteria et la fin d’alternance confirmés. Lorsqu’une version anglaise sera prête, remplacer uniquement `public/assets/docs/cv_noah_david_en.pdf` et rétablir le libellé de téléchargement anglais dans `src/lib/site.ts`. Vérifier les deux PDF après le build.
+
 ## Version de référence · Atlas et maintenance
 
 - L’accueil FR/EN utilise Atlas des systèmes. Les dossiers ont un sommaire généré depuis les titres, l’index Projets et la page À propos reprennent le rythme visuel validé. La rubrique Articles reste prête pour le premier texte approuvé.

@@ -65,7 +65,9 @@ Tous les visuels sont servis localement dans un emplacement de même taille. Le 
 
 ## Mettre à jour le CV
 
-Modifier les données FR et EN dans `src/lib/profile.ts`, puis imprimer les pages du build. Le script local utilise Python 3, Chromium ou Chrome, et Poppler (`pdfinfo`, `pdftotext`).
+Les PDF servis se trouvent dans `public/assets/docs/`. Pour utiliser un PDF édité à part, remplacer le fichier de la langue concernée et conserver son nom. Vérifier les données publiables et le libellé du bouton si le PDF est dans une autre langue. Consulter [l’état de reprise](PROJECT_STATUS.md#cv-téléchargeable) avant de régénérer les copies du site.
+
+Pour préparer un CV généré depuis les pages du portfolio, modifier les données FR et EN dans `src/lib/profile.ts`, puis imprimer les pages du build. Le script local utilise Python 3, Chromium ou Chrome, et Poppler (`pdfinfo`, `pdftotext`).
 
 ```sh
 npm run build

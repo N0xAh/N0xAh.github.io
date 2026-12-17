@@ -127,7 +127,7 @@ export const copy = {
     business: "A project for your business",
     businessDetail: "For systems integration, digitisation or automation work, find my services and business contact details on Synvea.",
     synveaLabel: "Visit Synvea",
-    cvLabels: { pdf: "Download CV as PDF", experience: "Experience", education: "Education", skills: "Skills" },
+    cvLabels: { pdf: "Download CV (PDF, in French)", experience: "Experience", education: "Education", skills: "Skills" },
     imageAlt: "Noah David, field notes on infrastructure and automation.",
   },
 } as const;
