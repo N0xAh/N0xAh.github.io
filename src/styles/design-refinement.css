@@ -1,0 +1,210 @@
+/* Atlas palette and shared project and reading styles. */
+@media screen {
+  body {
+    --ground: #111a1b;
+    --surface: #192627;
+    --ink: #edf2eb;
+    --muted: #becac3;
+    --accent: #a7e6cb;
+    --rule: #3d5350;
+    --wash: #1b2b2a;
+    --on-accent: #142823;
+    background: radial-gradient(ellipse 52rem 30rem at 74% 0, var(--wash), transparent), var(--ground);
+    color: var(--ink);
+  }
+
+  [data-theme="mint"] { --project-tone: #a7e6cb; }
+  [data-theme="blue"] { --project-tone: #b6d2fb; }
+  [data-theme="clay"] { --project-tone: #edc099; }
+
+  :is(h1, h2, h3) { letter-spacing: -.036em; }
+  :is(h1, h2, h3):target { color: var(--project-tone, var(--accent)); }
+  :is(h1, h2, h3)[id] { scroll-margin-block-start: 1.6rem; }
+  .intro {
+    position: relative;
+    border-color: var(--rule);
+    padding-block-end: clamp(2rem, 5vw, 3.5rem);
+  }
+  .intro::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: -1px;
+    inline-size: 4rem;
+    border-block-end: 1px solid var(--project-tone, var(--accent));
+  }
+  .lede { max-inline-size: 57ch; }
+  .button:hover { background: color-mix(in srgb, var(--accent), var(--ink) 25%); }
+  .crosslink {
+    margin-block-start: clamp(1.75rem, 5vw, 3rem);
+    border-inline-start-width: 1px;
+  }
+
+  .atlas-card :is(h3 span, .atlas-stage) { color: var(--project-tone, var(--accent)); }
+  .atlas-detail h2 a { color: var(--ink); text-decoration-color: var(--rule); }
+
+  /* Featured project and two compact siblings, using the existing project collection. */
+  [data-section="projects"] main > .entries {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(1rem, 4vw, 3rem);
+  }
+  .entries li[data-theme] {
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+    gap: .45rem clamp(1rem, 2vw, 1.5rem);
+    padding-block: clamp(1rem, 3vw, 2rem);
+  }
+  .entries li[data-theme] > :is(.entry-date, .entry-info) { grid-column: 2; }
+  .entries li[data-theme] .entry-date { color: var(--project-tone); }
+  .entry-motif {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    min-block-size: 3.75rem;
+    border: 1px solid color-mix(in srgb, var(--project-tone), var(--ground) 73%);
+    color: var(--project-tone);
+    background-color: color-mix(in srgb, var(--project-tone), var(--ground) 92%);
+  }
+  .entry-motif svg { width: min(62%, 4rem); height: auto; }
+  .entries li[data-theme]:first-child {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, 1.45fr);
+    padding: clamp(1rem, 3vw, 1.7rem);
+    margin-block: 1.4rem;
+    background: color-mix(in srgb, var(--project-tone), var(--ground) 92%);
+    border: 1px solid var(--rule);
+    row-gap: .7rem;
+  }
+  .entries li[data-theme]:first-child .entry-motif {
+    min-block-size: clamp(6.5rem, 19vw, 14rem);
+    background-image:
+      linear-gradient(90deg, transparent calc(100% - 1px), #ffffff15 0),
+      linear-gradient(transparent calc(100% - 1px), #ffffff15 0);
+    background-size: 1.75rem 1.75rem;
+    background-position: center;
+  }
+  .entries li[data-theme]:first-child .entry-motif svg { width: min(48%, 8rem); }
+  .entries li[data-theme]:first-child .entry-date { align-self: end; }
+  .entries li[data-theme]:first-child .entry-info h2 { font-size: clamp(1.7rem, 3.8vw, 3.25rem); }
+  .entries li[data-theme]:focus-within .entry-motif,
+  .entries li[data-theme]:hover .entry-motif { border-color: var(--project-tone); }
+
+  /* Flat reading rail, inset diagrams and a second tone for application. */
+  .project-diagram {
+    --accent: var(--project-tone);
+    border-radius: .3rem;
+    background: linear-gradient(130deg, color-mix(in srgb, var(--accent), var(--ground) 86%), var(--ground));
+  }
+  .diagram-caption p { max-inline-size: 68ch; }
+  .project-meta span:first-child { color: var(--project-tone, var(--accent)); }
+  .reading-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 15rem);
+    gap: clamp(1.6rem, 5.5vw, 5rem);
+    margin-block-start: clamp(2rem, 5vw, 3.5rem);
+  }
+  .reading-layout .prose { margin: 0; }
+  .reading-layout > .prose:only-child { grid-column: 1 / -1; }
+  .reading-guide {
+    align-self: start;
+    border-inline-start: 1px solid var(--rule);
+    padding-inline-start: 1rem;
+    font-size: .875rem;
+  }
+  .reading-guide p { color: var(--project-tone, var(--accent)); font-weight: 650; }
+  .reading-guide ul { padding: .45rem 0 0; margin: 0; list-style: none; }
+  .reading-guide a {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .reading-guide a:is(:hover, :focus-visible) { color: var(--ink); text-decoration: underline; }
+  .prose :is(h2, h3) { text-wrap: pretty; }
+  .reading-layout .prose h2 {
+    margin-block-start: clamp(2.4rem, 5vw, 3.5rem);
+    padding-block-start: .95rem;
+    border-block-start: 1px solid var(--rule);
+  }
+  .reading-layout .prose h2:first-child { margin-block-start: 0; }
+  .prose strong { color: var(--ink); font-weight: 700; }
+  .prose p,  .prose li { color: var(--muted); }
+  .project-body { --accent: var(--project-tone); }
+
+  .technology-section { --accent: var(--project-tone); }
+  .technology-grid { column-gap: clamp(1.5rem, 5vw, 3.5rem); row-gap: 1.75rem; }
+  .technology-domain {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0 0 1rem;
+  }
+  .technology-domain h3 {
+    padding: .65rem .8rem;
+    background: color-mix(in srgb, var(--accent), var(--ground) 90%);
+    border-block-start: 1px solid var(--rule);
+    font: 660 .94rem/1.35 system-ui, sans-serif;
+  }
+  .technology-domain ul { margin-block-start: .85rem; }
+  .technology-domain li { padding-inline: .5rem; }
+  .technology-domain p { margin-inline-start: 2.55rem; }
+  .technology-mark { background: color-mix(in srgb, var(--accent), var(--ground) 94%); }
+
+  .about-opening { font-size: clamp(1.12rem, 1.75vw, 1.35rem); }
+  .about-chapter { margin-block-start: clamp(2.4rem, 6vw, 4rem); }
+  .about-chapter h2 { margin: 0 0 1.2rem; }
+  .career-steps { margin: 0; border-inline-start: 1px solid var(--rule); list-style: none; }
+  .career-steps li { position: relative; margin: 0; padding-block-end: 1.35rem; }
+  .career-steps li:last-child { padding-block-end: .1rem; }
+  .career-steps li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(-1.4rem - 4.5px);
+    inset-block-start: .7rem;
+    inline-size: 8px;
+    block-size: 8px;
+    border: 1px solid var(--accent);
+    background: var(--ground);
+  }
+  .career-steps h3 { margin: 0 0 .4rem; color: var(--ink); }
+  .about-personal {
+    padding: clamp(1.1rem, 3vw, 1.85rem);
+    background: var(--surface);
+    border-block-start: 1px solid var(--rule);
+  }
+  .about-personal p + p { margin-block-start: .85rem; }
+
+  .article-tools { padding-block: .7rem .2rem; }
+  .articles-empty {
+    padding: clamp(1rem, 3vw, 1.8rem);
+    background: var(--surface);
+    border-block-start-color: var(--accent);
+  }
+  .article-body pre { padding: 1rem; border: 1px solid var(--rule); border-radius: .25rem; }
+  .article-body blockquote { padding-inline-start: 1rem; border-inline-start: 1px solid var(--accent); }
+  .article-body figure { padding: 1rem; background: var(--surface); }
+  .article-body figure img { margin: 0 0 .55rem; }
+  .article-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+  .article-body :is(th, td) { padding: .45rem .7rem; border: 1px solid var(--rule); }
+
+  @media (max-width: 52rem) {
+     .reading-layout { grid-template-columns: minmax(0, 1fr); }
+    .reading-guide { grid-row: 1; }
+  }
+  @media (max-width: 38rem) {
+    [data-section="projects"] main > .entries { grid-template-columns: minmax(0, 1fr); }
+     .entries li[data-theme]:first-child { grid-template-columns: minmax(0, 1fr); }
+     .entries li[data-theme]:first-child > * { grid-column: 1; grid-row: auto; }
+     .entries li[data-theme]:first-child .entry-motif svg { width: 4rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+     :is(.atlas-card, .entries li[data-theme] .entry-motif) { transition: border-color 180ms ease-out; }
+  }
+}
+
+@media print {
+  .reading-guide { display: none; }
+}

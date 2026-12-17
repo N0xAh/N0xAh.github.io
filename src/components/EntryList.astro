@@ -1,4 +1,5 @@
 ---
+import { projectTheme } from "../lib/design";
 import { projectCopy } from "../lib/projects";
 import { categoryLabels } from "../lib/editorial";
 import { entryPath, type Entry } from "../lib/entries";
@@ -16,8 +17,15 @@ const Heading = nested ? "h3" : "h2";
 ---
 {entries.length === 0 ? <p>{text.pending}</p> : (
   <ul class="entries" role="list">
-    {entries.map((entry) => (
-      <li>
+    {entries.map((entry) => {
+      const visual = entry.collection === "projects" ? projectTheme(entry.data.translationKey) : undefined;
+      return (
+      <li data-theme={visual?.color} data-scroll-reveal={visual ? true : undefined}>
+        {visual && <div class="entry-motif" aria-hidden="true">
+          <svg width="64" height="64" viewBox="0 0 64 64" focusable="false">
+            <use href={`/images/technology/system-motifs.svg#${visual.motif}`} />
+          </svg>
+        </div>}
         <div class="entry-date">
           {entry.collection === "projects"
             ? text.stages[entry.data.stage]
@@ -32,6 +40,7 @@ const Heading = nested ? "h3" : "h2";
           <p>{entry.data.description}</p>
         </div>
       </li>
-    ))}
+      );
+    })}
   </ul>
 )}

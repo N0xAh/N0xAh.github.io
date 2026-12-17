@@ -1,0 +1,21 @@
+---
+import type { Language } from "../../lib/site";
+
+interface Props {
+  lang: Language;
+  headings: { depth: number; slug: string; text: string }[];
+  technology?: { title: string; id: string };
+}
+
+const { lang, headings, technology } = Astro.props;
+const sections = headings.filter(({ depth }) => depth === 2);
+---
+{sections.length > 1 && (
+  <nav class="reading-guide" aria-label={lang === "fr" ? "Sur cette page" : "On this page"}>
+    <p>{lang === "fr" ? "Sur cette page" : "On this page"}</p>
+    <ul role="list">
+      {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+      {technology && <li><a href={`#${technology.id}`}>{technology.title}</a></li>}
+    </ul>
+  </nav>
+)}

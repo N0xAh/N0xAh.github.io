@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <symbol id="systems" viewBox="0 0 64 64">
+    <path d="M32 13v11m-7 11L13 43m26-8 12 8M16 49h32" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.75">
+      <circle cx="32" cy="8" r="5"/>
+      <circle cx="32" cy="32" r="8"/>
+      <circle cx="11" cy="48" r="5"/>
+      <circle cx="53" cy="48" r="5"/>
+    </g>
+  </symbol>
+  <symbol id="workflow" viewBox="0 0 64 64">
+    <path d="M26 18h20a7 7 0 0 1 7 7v14a7 7 0 0 1-7 7H33M11 33v6a7 7 0 0 0 7 7h3m12 0 6-5m-6 5 6 5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/>
+    <rect x="7" y="12" width="19" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/>
+    <circle cx="25" cy="46" r="4" fill="none" stroke="currentColor" stroke-width="1.75"/>
+  </symbol>
+  <symbol id="integration" viewBox="0 0 64 64">
+    <path d="M6 22 32 9l26 13-26 13L6 22Zm0 10 26 13 26-13M6 42l26 13 26-13M26 19l6 3 6-3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/>
+  </symbol>
+</svg>

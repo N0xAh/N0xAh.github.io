@@ -1,4 +1,5 @@
 ---
+import Contents from "./design/Contents.astro";
 import { getImage, Image } from "astro:assets";
 import { render } from "astro:content";
 import { categoryLabels, previewPath, readingMinutes, topicPath } from "../lib/editorial";
@@ -19,7 +20,7 @@ const { data, body } = entry;
 const { lang, title, description, date, updated, tags, cover } = data;
 const text = copy[lang];
 const category = categoryLabels[lang][data.category];
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const thumbnail = cover && !preview
   ? await getImage({ src: cover.src, width: 1200, height: 630, fit: "cover", format: "jpeg" })
   : undefined;
@@ -43,10 +44,13 @@ const image = cover && thumbnail ? { src: thumbnail.src, width: 1200, height: 63
         {tags.map((tag) => <li>{preview ? <span>{tag}</span> : <a href={topicPath(lang, "tag", tag)}>{tag}</a>}</li>)}
       </ul>
     </header>
-    <div class="prose article-body">
+    <div class="reading-layout">
+      <div class="prose article-body">
       {cover && <Image src={cover.src} alt={cover.alt} widths={[...new Set([440, 760, 1200].map((width) => Math.min(width, cover.src.width)))]}
         sizes="(max-width: 760px) calc(100vw - 2rem), 720px" format="webp" />}
       <Content />
+      </div>
+      <Contents {lang} {headings} />
     </div>
     {projects.length > 0 && (
       <section class="linked-projects" aria-labelledby="article-projects">

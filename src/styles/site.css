@@ -44,9 +44,6 @@ h2 { font-size: clamp(1.75rem, 3.5vw, 2.65rem); letter-spacing: -.037em; line-he
 h3 { font-size: clamp(1.27rem, 2.2vw, 1.75rem); letter-spacing: -.021em; line-height: 1.22; }
 p { margin: 0; }
 .lede { max-width: 56ch; color: var(--muted); font-size: clamp(1.05rem, 1.8vw, 1.23rem); line-height: 1.55; margin-top: 1.35rem; }
-.hero { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 6.2vw, 6.5rem); padding-block: clamp(3rem, 8vw, 7rem); }
-.hero h1 { max-width: 15ch; }
-.hero .lede { max-width: 48ch; }
 .actions { margin-top: 1.6rem; gap: .55rem 1.4rem; }
 .button, .quiet-link { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; font-size: .91rem; font-weight: 640; }
 .button { padding: .58rem .95rem; background: var(--accent); color: var(--on-accent); text-decoration: none; }
@@ -136,8 +133,6 @@ p { margin: 0; }
 .cv-skills dd { margin: 0; }
 
 @media (max-width: 50rem) {
-  .hero { grid-template-columns: 1fr; }
-  .hero h1 { max-width: 17ch; }
   .article-layout { grid-template-columns: 1fr; }
   .article-layout .contents { margin-top: 0; }
 }

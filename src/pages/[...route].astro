@@ -125,17 +125,20 @@ const profile = getProfile(lang);
       </header>
       <div class="article-layout">
         <div class="prose">
-          <p>{profile.about.intro}</p>
-          <h2>{profile.about.background}</h2>
-          <h3>ArianeGroup</h3>
-          <p>{profile.about.ariane}</p>
-          <h3>M3 Groupe</h3>
-          <p>{profile.about.m3}</p>
-          <h3>Oteria Cyber School</h3>
-          <p>{profile.about.oteria}</p>
-          <h2>{profile.about.personal}</h2>
-          <p>{profile.about.taiwan}</p>
-          <p>{profile.about.interests}</p>
+          <p class="about-opening">{profile.about.intro}</p>
+          <section class="about-chapter" aria-labelledby="about-background">
+            <h2 id="about-background">{profile.about.background}</h2>
+            <ol class="career-steps" role="list">
+              <li><h3>ArianeGroup</h3><p>{profile.about.ariane}</p></li>
+              <li><h3>M3 Groupe</h3><p>{profile.about.m3}</p></li>
+              <li><h3>Oteria Cyber School</h3><p>{profile.about.oteria}</p></li>
+            </ol>
+          </section>
+          <section class="about-chapter about-personal" aria-labelledby="about-personal">
+            <h2 id="about-personal">{profile.about.personal}</h2>
+            <p>{profile.about.taiwan}</p>
+            <p>{profile.about.interests}</p>
+          </section>
         </div>
         <aside class="contents narrow" aria-labelledby="about-links">
           <h2 id="about-links">{text.career}</h2>

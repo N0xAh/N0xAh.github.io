@@ -1,6 +1,8 @@
 ---
+import { projectTheme } from "../lib/design";
+import Atlas from "./design/Atlas.astro";
 import EntryList from "./EntryList.astro";
-import { entryPath, type Entry } from "../lib/entries";
+import { entryPath, type Entry, type Project } from "../lib/entries";
 import { copy, sectionPath, social, type Language } from "../lib/site";
 
 interface Props {
@@ -10,13 +12,21 @@ interface Props {
 
 const { lang, entries } = Astro.props;
 const text = copy[lang];
-const projects = entries.filter((entry) => entry.collection === "projects").slice(0, 3);
+const projects = entries.filter((entry): entry is Project => entry.collection === "projects").slice(0, 3);
 const articles = entries.filter((entry) => entry.collection === "articles").slice(0, 3);
+const atlasProjects = projects.map((entry) => ({
+  key: entry.data.translationKey,
+  title: entry.data.title,
+  description: entry.data.description,
+  href: entryPath(entry),
+  stage: text.stages[entry.data.stage],
+  technologies: [...(projectTheme(entry.data.translationKey)?.tools ?? [])],
+}));
 const projectList = sectionPath(lang, "projects");
 const writingList = sectionPath(lang, "articles");
 ---
-<header class="hero">
-  <div class="hero-text">
+<Atlas {lang} projects={atlasProjects}>
+  <div class="design-intro">
     <h1>{text.intro}</h1>
     <p class="lede">{text.overview}</p>
     <div class="actions">
@@ -24,25 +34,7 @@ const writingList = sectionPath(lang, "articles");
       <a class="quiet-link" href={sectionPath(lang, "about")}>{text.career}</a>
     </div>
   </div>
-  <aside class="contents" aria-labelledby="contents-title">
-    <h2 id="contents-title">{text.index}</h2>
-    <ul role="list">
-      {projects.map((entry) => (
-        <li><a href={entryPath(entry)}><span>{entry.data.title}</span><span aria-hidden="true">↗</span></a></li>
-      ))}
-      <li><a href={sectionPath(lang, "cv")}>
-        <span>{lang === "fr" ? "Parcours et CV" : "Background and CV"}</span><span aria-hidden="true">↗</span>
-      </a></li>
-    </ul>
-  </aside>
-</header>
-<section class="notebook-section" aria-labelledby="selected-projects">
-  <div class="section-heading">
-    <h2 id="selected-projects">{text.featured}</h2>
-    <a class="quiet-link" href={projectList}>{text.allProjects} <span aria-hidden="true">↗</span></a>
-  </div>
-  <EntryList entries={projects} {lang} nested />
-</section>
+</Atlas>
 {articles.length > 0 && <section class="notebook-section" aria-labelledby="recent-writing">
   <div class="section-heading">
     <h2 id="recent-writing">{text.latest}</h2>

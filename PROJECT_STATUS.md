@@ -1,5 +1,11 @@
 # Portfolio Astro · état de reprise
 
+## Version de référence · Atlas et maintenance
+
+- L’accueil FR/EN utilise Atlas des systèmes. Les dossiers ont un sommaire généré depuis les titres, l’index Projets et la page À propos reprennent le rythme visuel validé. La rubrique Articles reste prête pour le premier texte approuvé.
+- Reprendre depuis `main`, [AGENTS.md](AGENTS.md) et le [README de maintenance](README.md#reprendre-un-chantier). Suivre les [déploiements Pages](https://github.com/N0xAh/N0xAh.github.io/actions/workflows/pages.yml) pour retrouver la révision effectivement servie.
+- La création du portfolio est terminée. Les évolutions se font par petites mises à jour éditoriales et techniques. Le plan de migration vers `n0xah.xyz` est conservé dans le suivi privé et la bascule est reportée. L’origine publique reste `https://n0xah.github.io`.
+
 ## 17 décembre 2026 · V1 publique vérifiée
 
 - La version Astro est publique depuis le 16 décembre à 21 h 08 (Paris). Révision publiée `a037f1b` sur `main`. Pages utilise GitHub Actions. [Déploiement réussi](https://github.com/N0xAh/N0xAh.github.io/actions/runs/49892927134) · [Accueil FR](https://n0xah.github.io/fr/) · [Home EN](https://n0xah.github.io/en/)
@@ -64,6 +70,6 @@
 - Partir de la sortie du build pour la recette mobile et clavier. Vérifier les URL historiques avant une migration, puis garder ce relevé et un retour arrière testé.
 - Consacrer une page à un projet qui évolue. Utiliser les traces privées pour vérifier l’état, le rôle et la contribution des agents. Ajouter un essai à une page existante lorsqu’il éclaire un choix. Garder les détails d’infrastructure et les données commerciales dans les sources de travail.
 
-## Après la V1
+## Entretien éditorial
 
-Après publication du portfolio, proposer un lien du site Synvea vers le parcours de Noah. Enrichir les pages avec des évolutions vérifiées et publier le premier article après sa validation.
+Enrichir les dossiers au fil des évolutions vérifiées. Publier chaque article après validation en suivant le [guide Articles](docs/ARTICLES.md).

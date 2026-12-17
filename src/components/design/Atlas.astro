@@ -1,0 +1,324 @@
+---
+import { projectTheme } from "../../lib/design";
+import { copy, sectionPath } from "../../lib/site";
+
+interface Props {
+  lang: "fr" | "en";
+  projects: {
+    key: string;
+    title: string;
+    description: string;
+    href: string;
+    stage: string;
+    technologies: string[];
+  }[];
+}
+
+const { lang, projects } = Astro.props;
+const text = copy[lang];
+const id = `atlas-${lang}`;
+const nodes = [
+  {
+    key: "infrastructure", projectKey: "homelab", label: "Infrastructure",
+    detail: lang === "fr" ? "Le homelab, le VPS et les appareils d’usage quotidien ont chacun leur rôle. Les accès privés et la synchronisation les relient." : "The homelab, VPS and everyday devices each serve a purpose. Private access and file sync connect them.",
+  },
+  {
+    key: "automation", projectKey: "ai-automation-lab", label: lang === "fr" ? "Écosystème" : "Workspace",
+    detail: lang === "fr" ? "Les notes, les agents et les automatisations partagent des règles de travail. Je cadre les accès et vérifie les résultats." : "Notes, agents and automations share ways of working. I set access boundaries and check the results.",
+  },
+  {
+    key: "synvea", projectKey: "building-synvea", label: "Synvea",
+    detail: lang === "fr" ? "Je cherche où relier les outils peut simplifier le quotidien des entreprises de maintenance et de services techniques." : "I look for places where connecting tools could make everyday work simpler for maintenance and technical services businesses.",
+  },
+] as const;
+const points = nodes.flatMap((node) => {
+  const project = projects.find(({ key }) => key === node.projectKey);
+  return project ? [{ ...node, project }] : [];
+});
+
+---
+
+<section class="atlas-hero">
+  <div class="atlas-copy"><slot /></div>
+
+  {points.length > 0 && (
+    <figure class="atlas-board">
+      <figcaption class="atlas-caption">
+        <span class="atlas-caption-mark" aria-hidden="true"></span>
+        <span>{lang === "fr" ? "Atlas des systèmes" : "Systems atlas"}</span>
+      </figcaption>
+
+      <fieldset class="atlas-picker">
+        <legend class="atlas-visually-hidden">
+          {lang === "fr" ? "Choisir un domaine à explorer" : "Choose a system to explore"}
+        </legend>
+        <div class="atlas-map">
+          <svg class="atlas-network" viewBox="0 0 640 330" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            <path class="atlas-construction" d="M29 30h25m-25 0v25m582-25h-25m25 0v25M29 300h25m-25 0v-25m582 25h-25m25 0v-25M320 14v302M14 155h612" />
+            <path class="atlas-geometry" d="M90 164 320 27l230 137-230 137L90 164Zm87 0 143-86 143 86-143 86-143-86Z" />
+            <path class="atlas-geometry atlas-geometry-secondary" d="M233 164l87-52 87 52-87 52-87-52Z" />
+            <g class="atlas-circuit" data-route="infrastructure">
+              <path class="atlas-trail" d="M148 79h84c31 0 30 55 60 55h28" />
+              <path class="atlas-trail-inner" d="M148 79h84c31 0 30 55 60 55h28" />
+              <path class="atlas-junction" d="M232 72v14m-7-7h14" />
+            </g>
+            <g class="atlas-circuit" data-route="automation">
+              <path class="atlas-trail" d="M492 109h-63c-32 0-28 55-62 55h-47" />
+              <path class="atlas-trail-inner" d="M492 109h-63c-32 0-28 55-62 55h-47" />
+              <path class="atlas-junction" d="M429 102v14m-7-7h14" />
+            </g>
+            <g class="atlas-circuit" data-route="synvea">
+              <path class="atlas-trail" d="M320 269v-49c0-22 26-21 26-39v-7" />
+              <path class="atlas-trail-inner" d="M320 269v-49c0-22 26-21 26-39v-7" />
+              <path class="atlas-junction" d="M313 220h14m-7-7v14" />
+            </g>
+            <path class="atlas-core" d="M320 127l50 29v15l-50 29-50-29v-15l50-29Z" />
+            <path class="atlas-core-line" d="m270 156 50 29 50-29m-50 29v15m-25-57 50 29m-50 0 50-29" />
+            <path class="atlas-core-detail" d="M308 157l12-7 12 7-12 7-12-7Z" />
+          </svg>
+
+          {points.map(({ key, label }, index) => (
+            <label class="atlas-node" data-node={key}>
+              <input
+                class="atlas-visually-hidden"
+                type="radio"
+                name={`${id}-system`}
+                value={key}
+                checked={index === 0}
+                aria-controls={`${id}-detail-${key}`}
+              />
+              <span class="atlas-node-pin" aria-hidden="true"></span>
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+
+        <div class="atlas-details">
+          {points.map(({ key, project, detail }) => (
+            <div class="atlas-detail" id={`${id}-detail-${key}`} data-panel={key}>
+              <h2><a href={project.href}>{project.title}</a></h2>
+              <p id={`${id}-description-${key}`}>{detail}</p>
+            </div>
+          ))}
+        </div>
+      </fieldset>
+    </figure>
+  )}
+</section>
+
+{points.length > 0 && (
+  <section class="atlas-projects" aria-labelledby="projects">
+    <div class="atlas-project-head">
+      <h2 id="projects">{text.featured}</h2>
+      <a class="quiet-link" href={sectionPath(lang, "projects")}>{text.allProjects} <span aria-hidden="true">↗</span></a>
+    </div>
+    <ul class="atlas-cards" role="list">
+      {points.map(({ key, project }) => (
+        <li class="atlas-card" data-card={key} data-theme={projectTheme(project.key)?.color} data-scroll-reveal>
+          <svg class="atlas-thumbnail" viewBox="0 0 320 112" fill="none" aria-hidden="true">
+            <path class="atlas-thumbnail-grid" d="M0 28h320M0 56h320M0 84h320M40 0v112M80 0v112M120 0v112M160 0v112M200 0v112M240 0v112M280 0v112" />
+            {key === "infrastructure" && (
+              <g>
+                <path class="atlas-thumbnail-shape" d="m57 54 74-38 74 38-74 38-74-38Z" />
+                <path class="atlas-thumbnail-shape" d="m57 54v14l74 38 74-38V54m-74 38v14m-56-43 56 29 56-29" />
+                <path class="atlas-thumbnail-shape" d="m101 46 30-15 30 15-30 15-30-15Zm30 15v16m73-30h51v-17h29" />
+                <path class="atlas-thumbnail-glow" d="m131 77 30-15V46m14 29 30-15v-6m50-3h16" />
+                <circle class="atlas-thumbnail-pip" cx="284" cy="30" r="3" />
+              </g>
+            )}
+            {key === "automation" && (
+              <g>
+                <path class="atlas-thumbnail-shape" d="M33 59h44c16 0 17-28 34-28h41m-75 28c16 0 17 26 34 26h41m38-54h29c19 0 18 27 38 27h31m-98 27h29c19 0 18-27 38-27" />
+                <path class="atlas-thumbnail-shape" d="M150 31l20-13 20 13-20 13-20-13Zm0 54 20-13 20 13-20 13-20-13Z" />
+                <path class="atlas-thumbnail-glow" d="M77 59c16 0 17 26 34 26h39m40 0h29c19 0 18-27 38-27h31" />
+                <circle class="atlas-thumbnail-pip" cx="77" cy="59" r="3" />
+                <circle class="atlas-thumbnail-pip" cx="288" cy="58" r="3" />
+              </g>
+            )}
+            {key === "synvea" && (
+              <g>
+                <path class="atlas-thumbnail-shape" d="M43 32h57v48H43V32Zm177 0h57v48h-57V32ZM100 45h28m-28 22h28m64-22h28m-28 22h28m-92-31 32-16 32 16v40l-32 16-32-16V36Z" />
+                <path class="atlas-thumbnail-shape" d="M54 46h24m-24 10h32m-32 10h16m162-20h19m-19 10h34m-34 10h24" />
+                <path class="atlas-thumbnail-glow" d="m128 36 32 16 32-16m-32 16v40m-32-25h-28m92-22h28" />
+                <circle class="atlas-thumbnail-pip" cx="160" cy="52" r="3" />
+              </g>
+            )}
+          </svg>
+          <div class="atlas-card-content">
+            <p class="atlas-stage">{project.stage}</p>
+            <h3><a href={project.href}>{project.title} <span aria-hidden="true">↗</span></a></h3>
+            <p class="atlas-card-description">{project.description}</p>
+            {project.technologies.length > 0 && (
+              <ul class="atlas-technologies" role="list" aria-label="Technologies">
+                {project.technologies.map((technology) => <li>{technology}</li>)}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .atlas-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .94fr);
+    align-items: center;
+    gap: clamp(2.1rem, 5vw, 5rem);
+    padding-block: clamp(2.6rem, 6.4vw, 6.5rem);
+  }
+
+  .atlas-copy { min-width: 0; }
+  .atlas-copy :global(h1) { max-width: 15ch; font-size: clamp(2.75rem, 5.2vw, 5rem); overflow-wrap: anywhere; }
+  .atlas-copy :global(.lede) { max-width: 45ch; }
+
+  .atlas-board {
+    min-width: 0;
+    margin: 0;
+    border: 1px solid var(--rule);
+    background: var(--ground);
+  }
+
+  .atlas-caption {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .8rem 1rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+    font: .78rem/1.35 var(--mono);
+  }
+
+  .atlas-caption-mark {
+    width: .56rem;
+    height: .56rem;
+    border: 1px solid var(--accent);
+    transform: rotate(45deg);
+  }
+
+  .atlas-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .atlas-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+  .atlas-map {
+    position: relative;
+    min-height: 14.5rem;
+    aspect-ratio: 1.7;
+    overflow: hidden;
+    background-image:
+      radial-gradient(ellipse at 50% 48%, #22433c 0%, transparent 62%),
+      linear-gradient(#a7e6cb0c 1px, transparent 1px),
+      linear-gradient(90deg, #a7e6cb0c 1px, transparent 1px);
+    background-size: auto, 1.2rem 1.2rem, 1.2rem 1.2rem;
+    background-position: center;
+  }
+
+  .atlas-network { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .atlas-network path { vector-effect: non-scaling-stroke; }
+  .atlas-construction { stroke: var(--accent); opacity: .16; }
+  .atlas-geometry { stroke: var(--rule); opacity: .7; }
+  .atlas-geometry-secondary { opacity: .43; }
+  .atlas-circuit { color: #63877b; }
+  .atlas-trail { stroke: currentColor; stroke-width: 1.35; }
+  .atlas-trail-inner { stroke: var(--accent); stroke-width: 4; opacity: 0; transition: opacity 180ms ease-out; }
+  .atlas-junction { stroke: currentColor; }
+  .atlas-core { fill: var(--surface); stroke: var(--accent); stroke-width: 1.2; }
+  .atlas-core-line { stroke: #77aa97; }
+  .atlas-core-detail { fill: var(--accent); }
+
+  .atlas-node {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: .44rem;
+    min-height: 44px;
+    max-width: 48%;
+    padding: .4rem clamp(.42rem, 1.2vw, .65rem);
+    border: 1px solid #6a9283;
+    border-radius: .2rem;
+    color: var(--ink);
+    background: var(--surface);
+    font: 660 clamp(.69rem, 1.12vw, .83rem)/1.2 system-ui, sans-serif;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+  }
+
+  .atlas-node[data-node="infrastructure"] { left: 23.125%; top: 23.94%; }
+  .atlas-node[data-node="automation"] { left: 76.875%; top: 33.03%; }
+  .atlas-node[data-node="synvea"] { left: 50%; top: 81.52%; }
+  .atlas-node:hover { border-color: var(--accent); }
+  .atlas-node:has(input:checked) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .atlas-node:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; z-index: 1; }
+  .atlas-node-pin { flex: 0 0 auto; width: .46rem; height: .46rem; border: 1px solid currentColor; border-radius: 50%; }
+  .atlas-node:has(input:checked) .atlas-node-pin { background: currentColor; }
+
+  .atlas-picker:has(input[value="infrastructure"]:checked) [data-route="infrastructure"],
+  .atlas-picker:has(input[value="automation"]:checked) [data-route="automation"],
+  .atlas-picker:has(input[value="synvea"]:checked) [data-route="synvea"] { color: var(--accent); }
+
+  .atlas-picker:has(input[value="infrastructure"]:checked) [data-route="infrastructure"] .atlas-trail-inner,
+  .atlas-picker:has(input[value="automation"]:checked) [data-route="automation"] .atlas-trail-inner,
+  .atlas-picker:has(input[value="synvea"]:checked) [data-route="synvea"] .atlas-trail-inner { opacity: .24; }
+
+  .atlas-details { display: grid; padding: .95rem 1rem 1.05rem; border-top: 1px solid var(--rule); background: var(--surface); }
+  .atlas-detail h2 { font-size: clamp(1.13rem, 2vw, 1.49rem); line-height: 1.24; letter-spacing: -.02em; }
+  .atlas-detail p { margin-top: .35rem; color: var(--muted); font-size: .87rem; line-height: 1.55; }
+  .atlas-detail + .atlas-detail { margin-top: .75rem; }
+
+  @supports selector(:has(input:checked)) {
+    .atlas-detail { grid-area: 1 / 1; visibility: hidden; }
+    .atlas-detail + .atlas-detail { margin-top: 0; }
+    .atlas-picker:has(input[value="infrastructure"]:checked) [data-panel="infrastructure"],
+    .atlas-picker:has(input[value="automation"]:checked) [data-panel="automation"],
+    .atlas-picker:has(input[value="synvea"]:checked) [data-panel="synvea"] { visibility: visible; }
+  }
+
+  .atlas-projects { padding-block: 1.55rem clamp(2.6rem, 5vw, 4.4rem); border-top: 1px solid var(--rule); }
+  .atlas-project-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1.25rem; margin-bottom: 1rem; }
+  .atlas-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: 0; padding: 0; list-style: none; }
+  .atlas-card { min-width: 0; border: 1px solid var(--rule); background: var(--surface); }
+  .atlas-card:focus-within { border-color: var(--accent); }
+  .atlas-thumbnail { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--rule); background: var(--ground); }
+  .atlas-thumbnail-grid { stroke: #a7e6cb14; }
+  .atlas-thumbnail-shape { fill: none; stroke: #63877b; stroke-width: 1.2; }
+  .atlas-thumbnail-glow { stroke: var(--accent); stroke-width: 1.4; }
+  .atlas-thumbnail-pip { fill: var(--accent); }
+  .atlas-card-content { padding: .95rem clamp(.8rem, 1.65vw, 1.3rem) 1.15rem; }
+  .atlas-stage { margin-bottom: .48rem; color: var(--accent); font: .73rem/1.45 var(--mono); overflow-wrap: anywhere; }
+  .atlas-card h3 { font-size: clamp(1.3rem, 2.2vw, 1.72rem); text-wrap: initial; }
+  .atlas-card h3 a { color: var(--ink); text-decoration: none; }
+  .atlas-card h3 a:hover, .atlas-card h3 a:focus-visible { text-decoration: underline; }
+  .atlas-card h3 span { color: var(--accent); font: .61em/1 system-ui, sans-serif; white-space: nowrap; }
+  .atlas-card-description { margin-top: .5rem; color: var(--muted); font-size: .905rem; line-height: 1.54; }
+  .atlas-technologies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: .85rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .atlas-technologies li { max-width: 100%; padding: .17rem .42rem; border: 1px solid var(--rule); color: var(--muted); font: .72rem/1.45 var(--mono); overflow-wrap: anywhere; }
+
+  @media (max-width: 55rem) {
+    .atlas-hero { grid-template-columns: 1fr; }
+    .atlas-copy :global(h1) { max-width: 17ch; }
+    .atlas-board { max-width: 35rem; }
+    .atlas-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 37rem) {
+    .atlas-hero { gap: 1.65rem; }
+    .atlas-copy :global(h1) { font-size: clamp(2.38rem, 9.4vw, 3.5rem); }
+    .atlas-map { min-height: 12.5rem; aspect-ratio: 1.48; }
+    .atlas-node { font-size: .71rem; }
+    .atlas-node-pin { width: .37rem; height: .37rem; }
+    .atlas-cards { grid-template-columns: 1fr; }
+    .atlas-thumbnail { max-height: 7.5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .atlas-trail-inner { transition: none; }
+  }
+</style>

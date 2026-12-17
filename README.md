@@ -58,6 +58,7 @@ Le sprite `public/images/system-motifs.svg` reprend les trois pictogrammes de la
 | `astro-icon.svg` | Symbole Astro pour les petits formats sur fond sombre, sans modification, utilisé comme lien vers le site Astro. Garder une hauteur minimale de 24 px et le dégagement indiqué. [Kit presse](https://astro.build/press/) · [Source SVG](https://astro.build/assets/press/astro-icon-light-gradient.svg) |
 | `syncthing.svg` | Symbole officiel, Jakob Borg et Gilli Sigurdsson, sans modification. [Source SVG](https://github.com/syncthing/syncthing/blob/main/assets/logo-only.svg) · [MPL 2.0](public/images/technology/syncthing-LICENSE.txt) |
 | `n8n.svg` | Symbole rose d’origine, utilisé comme repère descriptif en petit format. [Guide de marque et téléchargement](https://guidelines.n8n.design/logo) |
+| `system-motifs.svg` | Trois symboles génériques pour les systèmes, les flux et les intégrations, [MIT](LICENSE). Source commune dans la bibliothèque visuelle. |
 | `technology-pictograms.svg` | Sprite local de pictogrammes génériques par domaine, [MIT](LICENSE). Chaque symbole possède un cadre de 24 × 24. |
 
 Tous les visuels sont servis localement dans un emplacement de même taille. Le nom visible donne le nom de l’outil. Vérifier la provenance et les conditions du logo dans le contexte avant d’en ajouter un. Utiliser un symbole générique si le logo officiel disponible est inadapté au petit format ou si les droits dans ce contexte restent incertains. Les schémas et les groupes de technologies sont rendus côté build, sans dépendance d’exécution dans le navigateur.
@@ -77,7 +78,12 @@ Ouvrir les deux PDF après génération. Vérifier la lisibilité, les liens pub
 
 ## Reprendre un chantier
 
-Commencer par `PROJECT_STATUS.md` pour connaître le point de reprise et les décisions. Pour une évolution, choisir un exemple concret et le vérifier avant de généraliser. Si un défaut peut se reproduire, consigner le cas et sa correction. Transformer le contrôle en test ciblé s’il peut être exécuté de manière fiable. À la fin du chantier, renseigner la décision, la preuve et l’étape suivante dans `PROJECT_STATUS.md`. Conserver les sources et le récit de travail dans l’espace privé.
+Partir de la branche distante `main`, puis lire [AGENTS.md](AGENTS.md) et [PROJECT_STATUS.md](PROJECT_STATUS.md). Le checkout historique Jekyll est réservé à la trace de migration. Pour le contenu, suivre le [guide Articles](docs/ARTICLES.md) et les règles de traduction ci-dessus.
+
+L’accueil Atlas se trouve dans `src/components/design/Atlas.astro`. Les contrôles radio natifs fonctionnent avec les flèches du clavier et le CSS affiche le panneau choisi. Les cartes et les dossiers utilisent les tons définis dans `src/lib/design.ts`. Le rythme des pages internes se règle dans `src/styles/design-refinement.css`. Le composant `Contents.astro` reprend les titres de niveau 2 des dossiers et des articles. Vérifier les ancres après un changement de titre, notamment dans les deux langues.
+
+Les copies MIT du sprite `system-motifs.svg` et de `scroll-reveal.css` proviennent de la bibliothèque visuelle commune. Vérifier une modification générique dans cette bibliothèque avant de la recopier ici. L’apparition des cartes dépend du support CSS et du réglage de mouvement réduit. Vérifier le clavier, un écran étroit et la lecture sans JavaScript après une modification d’Atlas. Consigner le résultat et l’étape de reprise dans `PROJECT_STATUS.md`.
+
 
 ## Mise en ligne et retour arrière
 
@@ -91,7 +97,9 @@ Commencer par `PROJECT_STATUS.md` pour connaître le point de reprise et les dé
 
 ### Bascule après accord
 
-Le domaine public est [n0xah.github.io](https://n0xah.github.io/). Astro se publie depuis `main` via le workflow manuel **Check and publish portfolio**, après validation du contenu. Pour une mise à jour ordinaire, vérifier `npm run check` et le build de publication, intégrer les changements approuvés à `main`, puis lancer le workflow et vérifier le domaine. Garder les brouillons locaux selon le [guide Articles](docs/ARTICLES.md).
+Le domaine public est [n0xah.github.io](https://n0xah.github.io/). L’origine de toutes les URL générées se règle dans `site.config.mjs`. Toute future migration de domaine fait l’objet d’une intervention dédiée. Astro se publie depuis `main` via le workflow manuel **Check and publish portfolio**, après validation du contenu. Pour une mise à jour ordinaire, vérifier `npm run check` et le build de publication, intégrer les changements approuvés à `main`, puis lancer le workflow et vérifier le domaine. Garder les brouillons locaux selon le [guide Articles](docs/ARTICLES.md).
+
+Pour revenir sur une mise à jour Astro, identifier le dernier commit déployé avec succès dans Actions. Réintégrer ce contenu sur `main` via un revert ciblé et validé, refaire la recette, puis relancer le même workflow manuel. Vérifier les URL publiques et les fichiers servis.
 
 La première migration, exécutée le 16 décembre 2026, partait de Jekyll publié depuis `main:/`. La [branche distante de secours](https://github.com/N0xAh/N0xAh.github.io/tree/backup/jekyll-pre-astro-2026-12-16) est en place. Voir l’[état de reprise](PROJECT_STATUS.md) pour l’artefact publié et les vérifications. Voici la procédure historique de bascule et de récupération.
 

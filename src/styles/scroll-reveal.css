@@ -1,0 +1,18 @@
+/* Add data-scroll-reveal below the fold. The content is visible by default. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 75%) {
+    [data-scroll-reveal]:not(:focus-within) {
+      animation-name: scroll-reveal;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+
+    @keyframes scroll-reveal {
+      from { opacity: .9; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+}

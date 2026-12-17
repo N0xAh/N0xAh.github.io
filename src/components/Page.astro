@@ -1,5 +1,7 @@
 ---
 import "../styles/site.css";
+import "../styles/design-refinement.css";
+import "../styles/scroll-reveal.css";
 import { releaseReady } from "../../site.config.mjs";
 import { feedPath } from "../lib/editorial";
 import { copy, sectionPath, sections, social, type Language, type LocalizedPaths, type Section } from "../lib/site";
@@ -57,7 +59,7 @@ const shareImage = image ?? { src: `/images/share-${lang}.png`, width: 1200, hei
     </>}
     <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body>
+  <body data-section={section}>
     <a class="skip" href="#main">{text.skip}</a>
     <header class="frame bar">
       <a class="signature" href={sectionPath(lang, "home")} aria-current={section === "home" ? "page" : undefined}>

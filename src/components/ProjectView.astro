@@ -1,4 +1,6 @@
 ---
+import { projectTheme } from "../lib/design";
+import Contents from "./design/Contents.astro";
 import { render } from "astro:content";
 import { entryPath, type Article, type Project } from "../lib/entries";
 import { projectCopy } from "../lib/projects";
@@ -19,10 +21,10 @@ const { data } = entry;
 const { lang, title, description, date, stage, technologies, diagram } = data;
 const text = copy[lang];
 const labels = projectCopy[lang];
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 ---
 <Page {lang} section="projects" {title} {description} {paths} canonicalPath={entryPath(entry)} kind="article">
-  <article class="project-page">
+  <article class="project-page" data-theme={projectTheme(data.translationKey)?.color}>
     <header class="intro entry-intro">
       <div class="eyebrow project-meta">
         <span>{text.stages[stage]}</span>
@@ -41,7 +43,11 @@ const { Content } = await render(entry);
         </ul>
       </section>
     )}
-    <div class="prose project-body"><Content /></div>
+    <div class="reading-layout">
+      <div class="prose project-body"><Content /></div>
+      <Contents {lang} {headings} technology={diagram || technologies.length > 0
+        ? { title: labels.technologies, id: "project-tools-title" } : undefined} />
+    </div>
     {diagram === "workspace" && <ProjectDiagram diagram="review" {lang} />}
     {diagram && <ProjectTechnology {diagram} {lang} title={labels.technologies} />}
     {articles.length > 0 && (

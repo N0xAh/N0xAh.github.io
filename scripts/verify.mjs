@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const project = fileURLToPath(new URL("../", import.meta.url));
 const sandbox = await mkdtemp(join(tmpdir(), "portfolio-v2-check-"));
 const out = join(sandbox, "dist");
-const origin = "https://n0xah.github.io";
+const { origin } = await import("../site.config.mjs");
 const configPath = join(sandbox, "site.config.mjs");
 const fr = "/fr/projets/exemple-local/";
 const en = "/en/projects/exemple-local/";
@@ -129,6 +129,8 @@ try {
   await fixture("articles", "fr", "article-mdx", [
     "## Section MDX",
     "",
+    "## Exemple de code",
+    "",
     "<figure>",
     '  <img src="/images/icon.png" alt="Motif de vérification" width="24" height="24" />',
     "  <figcaption>Légende de vérification.</figcaption>",
@@ -147,6 +149,10 @@ try {
 
   const frenchHome = await page("/fr/");
   const englishHome = await page("/en/");
+  for (const home of [frenchHome, englishHome]) {
+    assert.match(home, /class="atlas-picker"/);
+    assert.doesNotMatch(home, /class="review-switch|data-design=|http:\/\/127\.0\.0\.1/);
+  }
   assert.match(frenchHome, /name="robots" content="noindex, nofollow"/);
   assert.match(frenchHome, /href="\/fr\/blog\/"[^>]*>Articles</);
   assert.match(englishHome, /href="\/en\/blog\/"[^>]*>Articles</);
@@ -165,15 +171,19 @@ try {
   assert.doesNotMatch(untranslated, /rel="alternate" hreflang/);
   assert.match(untranslated, /class="language" href="\/en\/blog\/"/);
   const richArticle = await page(mdxArticle);
-  assert.match(richArticle, /Section MDX/);
+  assert.match(richArticle, /class="reading-guide"/);
+  assert.match(richArticle, /href="#section-mdx"/);
   assert.match(richArticle, /Légende de vérification/);
   assert.match(richArticle, /Description du schéma/);
   assert.match(richArticle, /1 min de lecture/);
   assert.match(richArticle, /<pre[^>]*class="astro-code/);
   assert.match(richArticle, /property="article:modified_time" content="2026-12-16T00:00:00.000Z"/);
-  const customImage = richArticle.match(/property="og:image" content="https:\/\/n0xah.github.io\/(_astro\/[^"]+\.jpeg)"/);
+  const customImage = richArticle.match(/property="og:image" content="([^"]+\.jpeg)"/);
   assert.ok(customImage);
-  assert.ok((await readFile(join(out, customImage[1]))).length > 0);
+  const shareImage = new URL(customImage[1]);
+  assert.equal(shareImage.origin, origin);
+  assert.match(shareImage.pathname, /^\/_astro\//);
+  assert.ok((await readFile(join(out, shareImage.pathname.slice(1)))).length > 0);
   assert.ok(richArticle.includes(homelabFr));
   const projectFr = await page(homelabFr);
   assert.match(projectFr, /id="diagram-homelab"/);
