@@ -1,5 +1,13 @@
 # Portfolio Astro · état de reprise
 
+## 17 décembre 2026 · V1 publique vérifiée
+
+- La version Astro est publique depuis le 16 décembre à 21 h 08 (Paris). Révision publiée `a037f1b` sur `main`. Pages utilise GitHub Actions. [Déploiement réussi](https://github.com/N0xAh/N0xAh.github.io/actions/runs/49892927134) · [Accueil FR](https://n0xah.github.io/fr/) · [Home EN](https://n0xah.github.io/en/)
+- Les 42 fichiers du déploiement correspondent octet pour octet à l’artefact Actions. La recette couvre les 18 pages indexables, 5 alias, 2 CV PDF, les liens internes, robots.txt, le sitemap et les 3 flux RSS. Les flux sont vides en l’absence d’articles publics. Les 8 sondes de chemins privés renvoient 404 et le scan de l’artefact ne relève aucun secret.
+- Les liens externes renvoient HTTP 200, sauf LinkedIn (réponse 999 pour les requêtes automatisées). Confirmer ce profil dans une session normale. L’audit npm retrouve les trois avis modérés de `css-what` dans la chaîne de compilation SVG. Aucun avis élevé ou critique.
+- La branche distante de secours `backup/jekyll-pre-astro-2026-12-16` pointe sur `47292ba`. L’archive privée Jekyll a été rejouée localement avec les 19 empreintes attendues. La recompilation Jekyll avec le Ruby local échoue sur une extension native. Le retour par archive statique reste documenté, sans avoir été déclenché sur le domaine public.
+- Pour reprendre, partir de la branche distante `main` et de [README.md](README.md#mise-en-ligne-et-retour-arrière). Le [guide Articles](docs/ARTICLES.md) décrit les brouillons ignorés, la relecture et la publication après accord. Le checkout Jekyll historique porte des modifications locales à préserver.
+
 ## 16 décembre 2026 · Préparation de la bascule approuvée
 
 - V1 FR/EN approuvée pour la publication. Garde ouverte dans ce lot. Le workflow manuel sur `main` contrôle les fichiers générés avant la publication.

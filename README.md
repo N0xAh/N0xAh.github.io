@@ -93,7 +93,7 @@ Commencer par `PROJECT_STATUS.md` pour connaître le point de reprise et les dé
 
 Le domaine public est [n0xah.github.io](https://n0xah.github.io/). Astro se publie depuis `main` via le workflow manuel **Check and publish portfolio**, après validation du contenu. Pour une mise à jour ordinaire, vérifier `npm run check` et le build de publication, intégrer les changements approuvés à `main`, puis lancer le workflow et vérifier le domaine. Garder les brouillons locaux selon le [guide Articles](docs/ARTICLES.md).
 
-La première migration partait de Jekyll publié depuis `main:/`. Voici la procédure de bascule et de récupération.
+La première migration, exécutée le 16 décembre 2026, partait de Jekyll publié depuis `main:/`. La [branche distante de secours](https://github.com/N0xAh/N0xAh.github.io/tree/backup/jekyll-pre-astro-2026-12-16) est en place. Voir l’[état de reprise](PROJECT_STATUS.md) pour l’artefact publié et les vérifications. Voici la procédure historique de bascule et de récupération.
 
 1. Refaire le relevé des URL publiques et sauvegarder le site Jekyll effectivement servi, avec la liste des routes et les empreintes des fichiers. Vérifier le retour arrière avant de changer de mode. Le tag local `backup/jekyll-pre-astro-2026-12-16` désigne Jekyll au commit `47292ba`. Créer et pousser une branche distante de secours figée sur ce tag uniquement dans le lot de bascule approuvé.
 2. Préparer et inspecter la version finale FR/EN, le CV HTML et les PDF, les médias et les liens publics. Passer `releaseReady` à `true` après la revue. Vérifier les routes et l’artefact via `PORTFOLIO_RELEASE=1 npm run build` puis `node scripts/verify-release.mjs`. Prévisualiser ce build.
